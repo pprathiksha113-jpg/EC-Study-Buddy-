@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EC Study Buddy</title>
+<style>
+:root{--a:#14b8a6;--b:#6366f1;--bg:#06121a;--text:#eaf6f6;--muted:#9db4b9;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+[data-theme=purple]{--a:#a855f7;--b:#ec4899;--bg:#120a1f}
+[data-theme=rose]{--a:#fb7185;--b:#f59e0b;--bg:#1d0a12}
+[data-theme=blue]{--a:#38bdf8;--b:#3b82f6;--bg:#06101f}
+[data-theme=sunset]{--a:#fb923c;--b:#e11d48;--bg:#1c0d08}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;transition:background .6s}
+#bg{position:fixed;inset:0;z-index:0}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.35;z-index:0;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:var(--a);top:-120px;left:-100px}
+.b2{width:380px;height:380px;background:var(--b);bottom:-120px;right:-80px;animation-delay:-6s}
+.b3{width:260px;height:260px;background:var(--a);top:40%;left:55%;animation-delay:-11s;opacity:.2}
+@keyframes drift{to{transform:translate(120px,80px) scale(1.25)}}
+#glow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,color-mix(in srgb,var(--a) 28%,transparent),transparent 65%);transform:translate(-50%,-50%);left:-999px;top:-999px}
+.app{position:relative;z-index:2;max-width:880px;height:100%;margin:0 auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.7rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--a),#fff,var(--b),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.sp{flex:1}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;backdrop-filter:blur(10px)}
+.dots{display:flex;gap:6px}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;transition:transform .2s}
+.dot:hover{transform:scale(1.25)}
+.dot.on{border-color:#fff;box-shadow:0 0 10px #fff}
+button{font-family:inherit;cursor:pointer;color:var(--text)}
+.ibtn{background:var(--glass);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:1.05rem;backdrop-filter:blur(10px);transition:.2s}
+.ibtn:hover{background:var(--a);transform:scale(1.08)}
+.ibtn.on{background:var(--a);box-shadow:0 0 14px var(--a)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px 14px;white-space:nowrap;font-size:.92rem;transition:.25s;backdrop-filter:blur(10px)}
+.tab:hover{border-color:var(--a)}
+.tab.on{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;font-weight:bold;box-shadow:0 4px 18px color-mix(in srgb,var(--a) 50%,transparent)}
+.opts{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--muted);min-height:30px}
+select{background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:inherit}
+#chat{flex:1;overflow-y:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(14px);scroll-behavior:smooth}
+#chat::-webkit-scrollbar{width:6px}#chat::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+.row{display:flex;flex-direction:column;max-width:88%}
+.row.user{align-self:flex-end;align-items:flex-end}
+.row.model{align-self:flex-start}
+.bub{padding:10px 14px;border-radius:16px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.user .bub{background:linear-gradient(135deg,var(--a),var(--b));border-bottom-right-radius:4px}
+.model .bub{background:rgba(255,255,255,.09);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+.acts{display:flex;gap:4px;margin-top:4px;opacity:.55;transition:.2s;flex-wrap:wrap}
+.row:hover .acts{opacity:1}
+.act{background:transparent;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:.76rem}
+.act:hover{background:var(--a);border-color:var(--a)}
+.editbox{width:100%;min-width:260px;background:rgba(0,0,0,.4);color:var(--text);border:1px solid var(--a);border-radius:10px;padding:8px;font:inherit;resize:vertical}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--a);animation:bounce 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-6px);opacity:.4}}
+.welcome{margin:auto;text-align:center;max-width:460px}
+.welcome .big{font-size:2.6rem;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.welcome p{color:var(--muted);margin:6px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.85rem;transition:.2s}
+.chip:hover{border-color:var(--a);transform:translateY(-2px)}
+.inbar{display:flex;gap:8px;align-items:flex-end}
+#inp{flex:1;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:11px 14px;color:var(--text);font:inherit;resize:none;max-height:120px;backdrop-filter:blur(10px);outline:none}
+#inp:focus{border-color:var(--a);box-shadow:0 0 14px color-mix(in srgb,var(--a) 40%,transparent)}
+#send{background:linear-gradient(135deg,var(--a),var(--b));border:none;border-radius:50%;width:46px;height:46px;font-size:1.2rem}
+#send:disabled{opacity:.5}
+#mic.rec{background:#e11d48;animation:pulse 1s infinite}
+.stress{align-self:center;background:linear-gradient(135deg,var(--a),var(--b));border:none;border-radius:999px;padding:9px 20px;font-weight:bold;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 60%,transparent)}70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.foot{text-align:center;font-size:.72rem;color:var(--muted)}
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}
+#modal.show{display:flex}
+.box{position:relative;width:min(560px,100%);max-height:94vh;overflow-y:auto;background:color-mix(in srgb,var(--bg) 88%,#fff);border:1px solid var(--line);border-radius:22px;padding:20px;animation:pop .25s ease}
+.close{position:absolute;right:12px;top:10px;background:var(--glass);border:1px solid var(--line);border-radius:50%;width:32px;height:32px}
+.box h2{font-family:Georgia,serif;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:14px 8px;font-size:.9rem;transition:.2s}
+.tile:hover{background:linear-gradient(135deg,var(--a),var(--b));transform:translateY(-3px)}
+.tile b{display:block;font-size:1.6rem;margin-bottom:4px}
+.center{text-align:center}
+.btn{background:linear-gradient(135deg,var(--a),var(--b));border:none;border-radius:999px;padding:9px 20px;margin:6px 4px;font-weight:bold}
+.btn.ghost{background:var(--glass);border:1px solid var(--line);font-weight:normal}
+.circle{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,var(--a),var(--b));box-shadow:0 0 50px var(--a);transition:transform 4s ease-in-out}
+.circle.in{transform:scale(1.5)}
+.big2{font-size:1.4rem;margin:10px 0}
+.muted{color:var(--muted);font-size:.88rem}
+.arena{position:relative;height:340px;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid var(--line);touch-action:none}
+.arena canvas{width:100%;height:100%;display:block}
+.bubble{position:absolute;bottom:-70px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),color-mix(in srgb,var(--a) 40%,transparent));cursor:pointer;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-440px)}}
+.bubble.pop{animation:none;transform:scale(1.6);opacity:0;transition:.2s}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto}
+.card{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));font-size:1.8rem;display:flex;align-items:center;justify-content:center;border:none;transition:transform .3s;transform-style:preserve-3d}
+.card.up{background:rgba(255,255,255,.14);transform:rotateY(0)}
+.card.done{background:color-mix(in srgb,var(--a) 35%,transparent)}
+.card span{display:none}.card.up span,.card.done span{display:inline}
+.paper{display:inline-block;padding:14px 20px;background:#f8f3e4;color:#222;border-radius:6px;margin:14px;max-width:90%;word-wrap:break-word;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.paper.go{animation:crumple 1.4s forwards}
+@keyframes crumple{30%{transform:scale(.4) rotate(40deg);border-radius:50%}100%{transform:translate(220px,-340px) scale(.05) rotate(500deg);opacity:0}}
+.fin{display:flex;gap:6px}
+.fin input,.tin{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--text);font:inherit;width:100%}
+.jar{position:relative;width:170px;height:210px;margin:12px auto;border:3px solid rgba(255,255,255,.5);border-radius:20px 20px 46px 46px;background:rgba(255,255,255,.05);overflow:hidden}
+.star{position:absolute;font-size:1.3rem;filter:drop-shadow(0 0 6px gold);animation:tw 2s infinite alternate}
+@keyframes tw{to{transform:scale(1.3);opacity:.6}}
+.moods{display:flex;justify-content:center;gap:10px;font-size:2rem;margin:12px 0}
+.moods button{background:var(--glass);border:1px solid var(--line);border-radius:50%;width:54px;height:54px;font-size:1.7rem;transition:.2s}
+.moods button:hover{transform:scale(1.2)}
+.graph{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:110px;margin-top:10px}
+.gb{width:30px;border-radius:6px 6px 0 0;background:linear-gradient(var(--a),var(--b));font-size:.7rem;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+@media(max-width:560px){h1{font-size:1.3rem}.row{max-width:96%}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="glow"></div>
+
+<div class="app">
+  <header>
+    <h1>EC Study Buddy</h1>
+    <span class="pill" id="streak">🔥 0 day streak</span>
+    <span class="sp"></span>
+    <div class="dots" id="dots"></div>
+    <button class="ibtn" id="spk" title="Voice on/off (reads replies)">🔈</button>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-m="study">📚 Study Buddy</button>
+    <button class="tab" data-m="interview">🎯 Interview Practice</button>
+    <button class="tab" data-m="any">🌍 Ask Anything</button>
+    <button class="tab" data-m="calm">💬 Calm Chat</button>
+  </div>
+
+  <div class="opts" id="opts"></div>
+  <div id="chat"></div>
+
+  <button class="stress" id="stressBtn">🌿 Feeling stressed?</button>
+
+  <div class="inbar">
+    <button class="ibtn" id="mic" title="Speak">🎤</button>
+    <textarea id="inp" rows="1" placeholder="Type your message..."></textarea>
+    <button id="send" title="Send">➤</button>
+  </div>
+  <div class="foot">AI can make mistakes — verify important facts. Need to talk to someone? Tele-MANAS: 14416 (free, 24x7)</div>
+</div>
+
+<div id="modal"><div class="box"><button class="close" id="mclose">✕</button><div id="mbody"></div></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const SUBJECTS = ["General EC","Analog Electronics","Digital Electronics","Signals & Systems","Communication Systems","Microprocessors / Embedded","VLSI","Electromagnetics","Network Theory","Control Systems"];
+const ROLES = ["Core electronics job","Embedded engineer","VLSI engineer","Software / IT job","Telecom engineer","HR round (general)"];
+const WELCOME = {
+  study:{e:"📚",t:"What would you like to learn today?",c:["Explain a resistor in simple words","Difference between BJT and MOSFET","Quiz me on logic gates","Make a 3-day revision plan"]},
+  interview:{e:"🎯",t:"Mock interview with feedback and a score.",c:["Start","Tell me about yourself","Ask me a technical question"]},
+  any:{e:"🌍",t:"Ask me anything — studies, coding, careers, life.",c:["Explain how 5G works","Write a Python program for prime numbers","How to write a good resume?"]},
+  calm:{e:"💬",t:"I'm here to listen. How are you feeling?",c:["I'm stressed about exams","I can't focus","I feel anxious","Help me relax"]}
+};
+let mode = "study";
+const chats = {study:[],interview:[],any:[],calm:[]};
+let busy = false, voiceOn = false;
+
+/* ---------- themes ---------- */
+const THEMES = {teal:["#14b8a6","#6366f1"],purple:["#a855f7","#ec4899"],rose:["#fb7185","#f59e0b"],blue:["#38bdf8","#3b82f6"],sunset:["#fb923c","#e11d48"]};
+function setTheme(n){
+  if(n==="teal") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",n);
+  try{localStorage.setItem("theme",n)}catch(e){}
+  document.querySelectorAll(".dot").forEach(d=>d.classList.toggle("on",d.dataset.t===n));
+}
+for(const n in THEMES){
+  const d=document.createElement("div"); d.className="dot"; d.dataset.t=n; d.title=n;
+  d.style.background=`linear-gradient(135deg,${THEMES[n][0]},${THEMES[n][1]})`;
+  d.onclick=()=>setTheme(n); $("#dots").appendChild(d);
+}
+let saved="teal"; try{saved=localStorage.getItem("theme")||"teal"}catch(e){} setTheme(saved);
+
+/* ---------- animated background ---------- */
+const cv=$("#bg"), cx=cv.getContext("2d"); let W,H,P=[]; const mouse={x:-999,y:-999};
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=[];const n=Math.min(90,Math.floor(W*H/18000));for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5})}
+addEventListener("resize",resize); resize();
+addEventListener("mousemove",e=>{mouse.x=e.clientX;mouse.y=e.clientY;const g=$("#glow");g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"});
+function frame(){
+  cx.clearRect(0,0,W,H);
+  const col=getComputedStyle(document.documentElement).getPropertyValue("--a").trim()||"#14b8a6";
+  cx.fillStyle=col; cx.strokeStyle=col;
+  for(const p of P){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+    const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);
+    if(d<120){p.x+=dx/d*1.5;p.y+=dy/d*1.5}
+    cx.globalAlpha=.7;cx.beginPath();cx.arc(p.x,p.y,1.8,0,6.3);cx.fill();
+  }
+  for(let i=0;i<P.length;i++){
+    for(let j=i+1;j<P.length;j++){
+      const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
+      if(d<110){cx.globalAlpha=(1-d/110)*.35;cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}
+    }
+    const dm=Math.hypot(P[i].x-mouse.x,P[i].y-mouse.y);
+    if(dm<160){cx.globalAlpha=(1-dm/160)*.6;cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(mouse.x,mouse.y);cx.stroke()}
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ---------- streak ---------- */
+function touchStreak(){
+  try{
+    const t=new Date().toDateString(); let s=JSON.parse(localStorage.getItem("streak")||'{"last":"","n":0}');
+    if(s.last!==t){const y=new Date(Date.now()-864e5).toDateString(); s.n=(s.last===y)?s.n+1:1; s.last=t; localStorage.setItem("streak",JSON.stringify(s))}
+    $("#streak").textContent="🔥 "+s.n+" day streak";
+  }catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem("streak")||'{"n":0}');$("#streak").textContent="🔥 "+(s.n||0)+" day streak"}catch(e){}
+
+/* ---------- text helpers ---------- */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fmt(s){return esc(s).replace(/```[a-z]*\n?([\s\S]*?)```/g,"<code>$1</code>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/^\s*[*-] /gm,"• ")}
+async function copyText(t,btn){
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
+  if(btn){const o=btn.textContent;btn.textContent="✅ Copied";setTimeout(()=>btn.textContent=o,1200)}
+}
+
+/* ---------- voice out ---------- */
+function speak(text){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const clean=text.replace(/[`*#_]/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"");
+  const parts=clean.match(/[^.!?\n]+[.!?]*/g)||[clean];
+  parts.forEach(p=>{if(p.trim()){const u=new SpeechSynthesisUtterance(p.trim());u.rate=1;speechSynthesis.speak(u)}});
+}
+function lastReply(){const a=chats[mode];for(let i=a.length-1;i>=0;i--)if(a[i].role==="model"&&a[i].text)return a[i].text;return ""}
+$("#spk").onclick=()=>{
+  if("speechSynthesis" in window && speechSynthesis.speaking){speechSynthesis.cancel();voiceOn=false;$("#spk").classList.remove("on");$("#spk").textContent="🔈";return}
+  voiceOn=true;$("#spk").classList.add("on");$("#spk").textContent="🔊";
+  const t=lastReply(); speak(t||"Voice is on.");
+};
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null;
+$("#mic").onclick=()=>{
+  if(!SR){alert("Voice typing works in Google Chrome or Edge.");return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang="en-IN";rec.interimResults=false;
+  $("#mic").classList.add("rec");
+  rec.onresult=e=>{$("#inp").value=(($("#inp").value+" ")+e.results[0][0].transcript).trim();autosize()};
+  rec.onend=()=>{$("#mic").classList.remove("rec");rec=null};
+  rec.onerror=()=>{};
+  rec.start();
+};
+
+/* ---------- tabs & options ---------- */
+function drawOpts(){
+  const o=$("#opts");
+  if(mode==="study") o.innerHTML='Subject: <select id="subj">'+SUBJECTS.map(s=>`<option>${s}</option>`).join("")+"</select>";
+  else if(mode==="interview") o.innerHTML='Role: <select id="role">'+ROLES.map(s=>`<option>${s}</option>`).join("")+"</select>";
+  else o.innerHTML=mode==="any"?"Ask me anything — I'll do my best to answer.":"A safe space. Take your time.";
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  if(busy)return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");
+  mode=t.dataset.m;drawOpts();render();
+});
+drawOpts();
+
+/* ---------- render chat ---------- */
+function bubbleRow(m,i){
+  const r=document.createElement("div");r.className="row "+m.role;
+  const b=document.createElement("div");b.className="bub";
+  if(m.role==="model"&&!m.text)b.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  else b.innerHTML=fmt(m.text);
+  r.appendChild(b);
+  if(m.text){
+    const a=document.createElement("div");a.className="acts";
+    const add=(label,fn)=>{const x=document.createElement("button");x.className="act";x.textContent=label;x.onclick=()=>fn(x);a.appendChild(x)};
+    add("📋 Copy",x=>copyText(m.text,x));
+    if(m.role==="user") add("✏️ Edit",()=>editMsg(i,r,b,a));
+    else{
+      add("🔊 Read",()=>speak(m.text));
+      add("🔄 Redo",()=>redo(i));
+      if(mode==="study") add("🧪 Quiz me on this",()=>send("Make a 5-question quiz on the answer you just gave."));
+    }
+    r.appendChild(a);
+  }
+  return r;
+}
+function render(){
+  const c=$("#chat");c.innerHTML="";
+  if(!chats[mode].length){
+    const w=WELCOME[mode],d=document.createElement("div");d.className="welcome";
+    d.innerHTML=`<div class="big">${w.e}</div><p>${w.t}</p><div class="chips"></div>`;
+    w.c.forEach(t=>{const x=document.createElement("button");x.className="chip";x.textContent=t;x.onclick=()=>send(t);d.querySelector(".chips").appendChild(x)});
+    c.appendChild(d);return;
+  }
+  chats[mode].forEach((m,i)=>c.appendChild(bubbleRow(m,i)));
+  c.scrollTop=c.scrollHeight;
+}
+function editMsg(i,row,bub,acts){
+  const old=chats[mode][i].text;
+  bub.style.display="none";acts.style.display="none";
+  const ta=document.createElement("textarea");ta.className="editbox";ta.value=old;ta.rows=3;
+  const bar=document.createElement("div");bar.className="acts";bar.style.opacity=1;
+  const ok=document.createElement("button");ok.className="act";ok.textContent="Save & send";
+  const no=document.createElement("button");no.className="act";no.textContent="Cancel";
+  no.onclick=()=>render();
+  ok.onclick=()=>{const t=ta.value.trim();if(!t||busy)return;chats[mode]=chats[mode].slice(0,i);send(t)};
+  bar.append(ok,no);row.append(ta,bar);ta.focus();
+}
+function redo(i){
+  if(busy)return;
+  chats[mode]=chats[mode].slice(0,i);
+  run();
+}
+
+/* ---------- send & stream ---------- */
+function autosize(){const t=$("#inp");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"}
+$("#inp").addEventListener("input",autosize);
+$("#inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("#send").onclick=()=>send();
+
+function send(text){
+  if(busy)return;
+  const t=(text??$("#inp").value).trim();if(!t)return;
+  $("#inp").value="";autosize();
+  chats[mode].push({role:"user",text:t});
+  touchStreak();
+  run();
+}
+async function run(){
+  busy=true;$("#send").disabled=true;
+  const m=mode,hist=chats[m].map(x=>({role:x.role,text:x.text}));
+  const msg={role:"model",text:""};chats[m].push(msg);render();
+  const body={mode:m,subject:$("#subj")?$("#subj").value:"General EC",role:$("#role")?$("#role").value:"Core electronics job",messages:hist};
+  try{
+    const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    while(true){
+      const {value,done}=await rd.read();if(done)break;
+      msg.text+=dec.decode(value,{stream:true});
+      if(mode===m){const rows=$("#chat").querySelectorAll(".row.model .bub");const last=rows[rows.length-1];if(last){last.innerHTML=fmt(msg.text);$("#chat").scrollTop=$("#chat").scrollHeight}}
+    }
+    if(!msg.text)msg.text="⚠️ No reply. Please try again.";
+  }catch(e){msg.text="⚠️ Can't reach the server. Is the black window still running uvicorn?"}
+  busy=false;$("#send").disabled=false;
+  if(mode===m)render();
+  if(voiceOn)speak(msg.text);
+}
+render();
+
+/* ================= STRESS BUSTER ================= */
+let cleanup=()=>{}; let AC=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=.25,v=.08,type="sine"){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function openModal(){$("#modal").classList.add("show")}
+function closeModal(){cleanup();cleanup=()=>{};$("#modal").classList.remove("show")}
+$("#mclose").onclick=closeModal;
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+const body=h=>{$("#mbody").innerHTML=h};
+function backBtn(){return '<div class="center"><button class="btn ghost" onclick="stressMenu()">← Menu</button><button class="btn" onclick="closeModal()">Done</button></div>'}
+
+const ITEMS=[
+ ["🌬️","Breathe",breathe],["🖐️","5-4-3-2-1",grounding],["🤸","Stretch break",stretch],["💛","Kind words",kind],
+ ["⏱️","5-min break",breakTimer],["🫧","Pop bubbles",bubbles],["🃏","Memory cards",memory],["💬","Talk to me",talk],
+ ["🔥","Smash the worry",smash],["🎨","Zen drawing",zen],["💧","Ripples",ripples],["🏺","Gratitude jar",jar],
+ ["🎧","Calm sounds",sounds],["😊","Mood check-in",mood]
+];
+function stressMenu(){
+  cleanup();cleanup=()=>{};
+  body('<h2>🌿 Take a moment. Pick one.</h2><div class="grid" id="g"></div>');
+  ITEMS.forEach(([e,t,f])=>{const b=document.createElement("button");b.className="tile";b.innerHTML=`<b>${e}</b>${t}`;b.onclick=f;$("#g").appendChild(b)});
+  openModal();
+}
+$("#stressBtn").onclick=stressMenu;
+
+function breathe(){
+  body('<h2>🌬️ Breathe</h2><div class="center"><div class="circle" id="c"></div><div class="big2" id="bt">Get ready…</div><div class="muted" id="bs">1 minute · follow the circle</div></div>'+backBtn());
+  let grow=false,t0=Date.now(),iv=null;
+  const step=()=>{
+    const c=$("#c");if(!c)return;
+    if(Date.now()-t0>60000){$("#bt").textContent="Well done 💛";c.classList.remove("in");clearInterval(iv);return}
+    grow=!grow;c.classList.toggle("in",grow);
+    $("#bt").textContent=grow?"Breathe in… 🌬️":"Breathe out… 😮‍💨";
+    tone(grow?330:440,1,.04);
+  };
+  setTimeout(step,300);iv=setInterval(step,4300);
+  cleanup=()=>clearInterval(iv);
+}
+function stepper(title,steps,fin){
+  let i=0;
+  const draw=()=>{
+    body(`<h2>${title}</h2><div class="center"><div class="big2" style="min-height:90px">${steps[i]}</div><div class="muted">${i+1} of ${steps.length}</div>
+    <button class="btn" id="nx">${i<steps.length-1?"Next":"Finish"}</button></div>`+backBtn());
+    $("#nx").onclick=()=>{tone(520,.2);if(i<steps.length-1){i++;draw()}else{body(`<h2>${title}</h2><div class="center big2">${fin}</div>`+backBtn())}};
+  };
+  draw();
+}
+function grounding(){stepper("🖐️ 5-4-3-2-1 Grounding",["👀 Look around. Name <b>5 things you can see</b>.","✋ Notice <b>4 things you can touch</b>. Feel their texture.","👂 Listen for <b>3 sounds</b> around you.","👃 Find <b>2 things you can smell</b>.","👅 Notice <b>1 thing you can taste</b>. Take a slow breath."],"You're here, you're safe. 💛 How do you feel now?")}
+function stretch(){stepper("🤸 Stretch break",["Roll your shoulders back <b>10 times</b>.","Slowly turn your neck left, then right. Hold 5 seconds each side.","Reach both arms up high. Hold and breathe for 10 seconds.","Stretch your wrists and fingers. Open and close your hands 10 times.","Stand up, look far away out of a window for 20 seconds."],"Body loosened up. Drink some water. 💧")}
+const KIND=["One bad exam does not define your future. 🌱","You don't have to do everything today. Just the next small thing.","Rest is part of studying, not a break from it.","You've survived every hard day so far. That's a 100% record.","Comparing yourself to others only steals your own peace.","Progress, not perfection. 💛","It's okay to ask for help. That's strength.","Breathe. You are more capable than you think."];
+function kind(){const show=()=>{body(`<h2>💛 Kind words</h2><div class="center big2" style="min-height:110px;padding:12px">${KIND[Math.floor(Math.random()*KIND.length)]}</div><div class="center"><button class="btn" onclick="kind()">Another one</button></div>`+backBtn())};show()}
+function breakTimer(){
+  let s=300,run=false,iv=null;
+  const fmtT=()=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  body(`<h2>⏱️ 5-minute break</h2><div class="center"><div style="font-size:3.4rem;margin:18px" id="tm">05:00</div><div class="muted">Step away from the screen. Stretch, drink water, look outside.</div><button class="btn" id="go">Start</button></div>`+backBtn());
+  $("#go").onclick=()=>{
+    if(run){clearInterval(iv);run=false;$("#go").textContent="Resume";return}
+    run=true;$("#go").textContent="Pause";
+    iv=setInterval(()=>{s--;if($("#tm"))$("#tm").textContent=fmtT();if(s<=0){clearInterval(iv);tone(660,.6,.15);setTimeout(()=>tone(880,.8,.15),300);if($("#tm"))$("#tm").textContent="Break over 💛"}},1000);
+  };
+  cleanup=()=>clearInterval(iv);
+}
+function talk(){closeModal();document.querySelector('.tab[data-m="calm"]').click();$("#inp").focus()}
+
+function bubbles(){
+  body('<h2>🫧 Pop bubbles</h2><div class="arena" id="ar"></div><div class="center muted" id="bc">0 popped · no timer, no score</div>'+backBtn());
+  let n=0;const ar=$("#ar");
+  const spawn=()=>{
+    if(!document.body.contains(ar))return;
+    const b=document.createElement("div"),s=34+Math.random()*44;b.className="bubble";
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*(ar.clientWidth-s)}px;animation-duration:${5+Math.random()*4}s`;
+    const popit=()=>{if(b.classList.contains("pop"))return;b.classList.add("pop");tone(500+Math.random()*500,.12,.1);n++;
+      $("#bc").textContent=n%10===0?`${n} popped · breathe out slowly 😮‍💨`:`${n} popped · no timer, no score`;setTimeout(()=>b.remove(),200)};
+    b.addEventListener("pointerdown",popit);b.addEventListener("animationend",()=>b.remove());ar.appendChild(b);
+  };
+  const iv=setInterval(spawn,550);for(let i=0;i<5;i++)setTimeout(spawn,i*200);
+  cleanup=()=>clearInterval(iv);
+}
+
+function memory(){
+  const E=["🌸","🌙","⭐","🍀","🐢","🌊"];let deck=[...E,...E].sort(()=>Math.random()-.5),open=[],moves=0,matched=0,lock=false;
+  body('<h2>🃏 Memory cards</h2><div class="center muted" id="mv">Moves: 0</div><div class="cards" id="cd"></div><div class="center" id="mm"></div><div class="center"><button class="btn ghost" onclick="memory()">Restart</button></div>'+backBtn());
+  deck.forEach(e=>{
+    const c=document.createElement("button");c.className="card";c.innerHTML=`<span>${e}</span>`;
+    c.onclick=()=>{
+      if(lock||c.classList.contains("up")||c.classList.contains("done"))return;
+      c.classList.add("up");tone(400,.1);open.push([c,e]);
+      if(open.length===2){
+        moves++;$("#mv").textContent="Moves: "+moves;lock=true;
+        const [[a,x],[b,y]]=open;
+        if(x===y){a.classList.replace("up","done");b.classList.replace("up","done");open=[];lock=false;matched++;tone(700,.3);
+          if(matched===6)$("#mm").innerHTML='<div class="big2">Well done! Take one slow, deep breath. 🌬️</div>'}
+        else setTimeout(()=>{a.classList.remove("up");b.classList.remove("up");open=[];lock=false},700);
+      }
+    };$("#cd").appendChild(c);
+  });
+}
+
+function smash(){
+  body('<h2>🔥 Smash the worry</h2><div class="center"><p class="muted">Type what is worrying you. Then let it go.</p><div id="pp"></div><div class="fin"><input id="wi" placeholder="e.g. I\'m scared of the exam"><button class="btn" id="wb">Crumple</button></div><div class="big2" id="wm"></div></div>'+backBtn());
+  $("#wb").onclick=()=>{
+    const v=$("#wi").value.trim();if(!v)return;
+    $("#pp").innerHTML=`<div class="paper" id="pa"></div>`;$("#pa").textContent=v;$("#wi").value="";
+    [200,150,110,80].forEach((f,i)=>setTimeout(()=>tone(f,.2,.12,"sawtooth"),i*140));
+    setTimeout(()=>$("#pa").classList.add("go"),400);
+    setTimeout(()=>{$("#pp").innerHTML="";$("#wm").textContent="Gone. 🍃 You can write another, or take a deep breath."},1900);
+  };
+}
+
+function zen(){
+  body('<h2>🎨 Zen drawing</h2><div class="arena"><canvas id="zc"></canvas></div><div class="center muted">Draw with your finger or mouse. Lines fade slowly.</div>'+backBtn());
+  const c=$("#zc"),x=c.getContext("2d");c.width=c.clientWidth;c.height=c.clientHeight;
+  const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#06121a";
+  x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+  let down=false,last=null,h=0;
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.onpointerdown=e=>{down=true;last=pos(e)};
+  c.onpointerup=c.onpointerleave=()=>{down=false};
+  c.onpointermove=e=>{if(!down)return;const p=pos(e);h=(h+3)%360;x.strokeStyle=`hsl(${h},90%,65%)`;x.lineWidth=4;x.lineCap="round";x.shadowBlur=14;x.shadowColor=x.strokeStyle;x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};
+  const iv=setInterval(()=>{x.shadowBlur=0;x.fillStyle=bg;x.globalAlpha=.06;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1},60);
+  cleanup=()=>clearInterval(iv);
+}
+
+function ripples(){
+  body('<h2>💧 Ripples</h2><div class="arena"><canvas id="rc"></canvas></div><div class="center muted">Tap the water.</div>'+backBtn());
+  const c=$("#rc"),x=c.getContext("2d");c.width=c.clientWidth;c.height=c.clientHeight;let R=[],alive=true;
+  const notes=[262,294,330,392,440,523];
+  c.onpointerdown=e=>{const r=c.getBoundingClientRect();R.push({x:e.clientX-r.left,y:e.clientY-r.top,r:2,a:1});tone(notes[Math.floor(Math.random()*notes.length)],.8,.07)};
+  const loop=()=>{
+    if(!alive)return;x.clearRect(0,0,c.width,c.height);
+    const col=getComputedStyle(document.documentElement).getPropertyValue("--a").trim();x.strokeStyle=col;x.lineWidth=2;
+    R=R.filter(o=>o.a>0.02);
+    R.forEach(o=>{o.r+=1.6;o.a*=.975;x.globalAlpha=o.a;x.beginPath();x.arc(o.x,o.y,o.r,0,6.3);x.stroke();x.beginPath();x.arc(o.x,o.y,o.r*.6,0,6.3);x.stroke()});
+    x.globalAlpha=1;requestAnimationFrame(loop);
+  };loop();cleanup=()=>{alive=false};
+}
+
+function jar(){
+  body('<h2>🏺 Gratitude jar</h2><div class="center muted">Add good things from your day. Each becomes a star.</div><div class="jar" id="jr"></div><div class="fin"><input id="gi" placeholder="Something good today…"><button class="btn" id="gb">Add ⭐</button></div><div class="center muted" id="gn"></div>'+backBtn());
+  let n=0;
+  const add=()=>{const v=$("#gi").value.trim();if(!v)return;const s=document.createElement("div");s.className="star";s.textContent="⭐";s.title=v;
+    s.style.left=(10+Math.random()*130)+"px";s.style.top=(20+Math.random()*160)+"px";s.style.animationDelay=Math.random()+"s";$("#jr").appendChild(s);tone(800,.4,.08);
+    $("#gi").value="";n++;$("#gn").textContent=n<3?`${n} added · try for 3`:"Lovely. Look at all the light in your day. 💛"};
+  $("#gb").onclick=add;$("#gi").onkeydown=e=>{if(e.key==="Enter")add()};
+}
+
+function sounds(){
+  const a=ac(),nodes={};
+  function make(kind){
+    const len=a.sampleRate*2,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);let l=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==="focus"){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}
+    const s=a.createBufferSource();s.buffer=buf;s.loop=true;
+    const f=a.createBiquadFilter(),g=a.createGain();
+    if(kind==="rain"){f.type="bandpass";f.frequency.value=2200;f.Q.value=.6;g.gain.value=.5}
+    else if(kind==="ocean"){f.type="lowpass";f.frequency.value=500;g.gain.value=.5;const o=a.createOscillator(),og=a.createGain();o.frequency.value=.12;og.gain.value=.35;o.connect(og);og.connect(g.gain);o.start();nodes._o=o}
+    else{f.type="lowpass";f.frequency.value=400;g.gain.value=.9}
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();return {s,g};
+  }
+  body('<h2>🎧 Calm sounds</h2><div class="center"><p class="muted">Tap to play or stop. No downloads needed.</p><button class="btn ghost" data-k="rain">🌧️ Rain</button><button class="btn ghost" data-k="ocean">🌊 Ocean</button><button class="btn ghost" data-k="focus">🧠 Deep focus</button></div>'+backBtn());
+  document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(nodes[k]){nodes[k].s.stop();delete nodes[k];b.classList.add("ghost");b.textContent=b.textContent.replace("⏹ ","")}
+    else{nodes[k]=make(k);b.classList.remove("ghost");b.textContent="⏹ "+b.textContent}
+  });
+  cleanup=()=>{for(const k in nodes){try{k==="_o"?nodes[k].stop():nodes[k].s.stop()}catch(e){}}};
+}
+
+function mood(){
+  const E=[["😢",1],["😟",2],["😐",3],["🙂",4],["😄",5]];
+  const load=()=>{try{return JSON.parse(localStorage.getItem("moods")||"[]")}catch(e){return[]}};
+  const show=(msg="")=>{
+    const m=load().slice(-7);
+    body(`<h2>😊 Mood check-in</h2><div class="center"><div class="muted">How are you feeling right now?</div><div class="moods" id="md"></div><div class="big2">${msg}</div>
+    <div class="muted">Your last ${m.length} check-ins (saved only on this device)</div><div class="graph">${m.map(x=>`<div><div class="gb" style="height:${x.v*20}px">${E[x.v-1][0]}</div></div>`).join("")}</div></div>`+backBtn());
+    E.forEach(([e,v])=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>{
+      const a=load();a.push({d:Date.now(),v});try{localStorage.setItem("moods",JSON.stringify(a.slice(-30)))}catch(err){}
+      if(v<=2){show('I\'m sorry it feels heavy. 💛 <br><button class="btn" onclick="talk()">Talk to me</button>')}
+      else show(v===3?"Okay is okay. Maybe try a short break. 🌿":"Lovely! Keep that energy. ✨")};$("#md").appendChild(b)});
+  };show();
+}
+</script>
+</body>
+</html>
